@@ -1,0 +1,47 @@
+# =============================================
+# PROJECT 3: SUPPLY CHAIN DEMAND FORECASTING
+# =============================================
+
+print("=== PROJECT 3: SUPPLY CHAIN DEMAND FORECASTING ===\n")
+
+import pandas as pd
+from sklearn.tree import DecisionTreeRegressor
+import joblib
+
+# Sample Data
+data = {
+    'month': [1,2,3,4,5,6,7,8,9,10,11,12],
+    'sales': [1200,1350,1800,1600,2100,2500,2300,2800,2600,3100,2900,3400],
+    'promotion': [0,1,1,0,1,1,0,1,1,0,1,1],
+    'holiday': [0,0,1,0,0,1,0,0,1,0,0,1]
+}
+
+df = pd.DataFrame(data)
+
+# Features and Target
+X = df[['month', 'promotion', 'holiday']]
+y = df['sales']
+
+# Train Model
+model = DecisionTreeRegressor(random_state=42)
+model.fit(X, y)
+
+# Save Model
+joblib.dump(model, 'demand_forecast_model.pkl')
+print("✅ Supply Chain Demand Forecasting Model Trained & Saved Successfully!\n")
+
+# Prediction Function
+def forecast_demand(month, promotion=0, holiday=0):
+    input_data = pd.DataFrame([[month, promotion, holiday]], 
+                            columns=['month', 'promotion', 'holiday'])
+    predicted_sales = model.predict(input_data)[0]
+    return round(predicted_sales)
+
+# Test Examples
+print("📊 Future Demand Predictions:")
+print("Month 13 (Next Month) → Predicted Sales:", forecast_demand(13, 1, 0))
+print("Month 14 with Promotion → Predicted Sales:", forecast_demand(14, 1, 0))
+print("Month 15 with Holiday → Predicted Sales:", forecast_demand(15, 0, 1))
+
+print("\n💾 Model File Saved: demand_forecast_model.pkl")
+print("✅ Project 3 Completed!")
